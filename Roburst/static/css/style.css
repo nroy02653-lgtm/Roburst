@@ -1,0 +1,501 @@
+/*
+  Adcker Editorial Brutalist Design Language
+  Strict Monochrome: Bone Canvas (#efedea), Ink Black (#191919), Stone Veil (#e3e1de)
+  0px border-radius, zero shadows, flat editorial surfaces.
+*/
+
+:root {
+  /* Colors */
+  --color-ink-black: #191919;
+  --color-bone-canvas: #efedea;
+  --color-stone-veil: #e3e1de;
+
+  /* Typography Families */
+  --font-primary: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-display: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+
+  /* Type Scale */
+  --text-caption: 14px;
+  --text-body: 18px;
+  --text-subheading: 28px;
+  --text-heading: clamp(36px, 5vw, 64px);
+  --text-display: clamp(48px, 8vw, 140px);
+  --text-display-lg: clamp(56px, 9vw, 160px);
+
+  /* Spacing */
+  --spacing-4: 4px;
+  --spacing-8: 8px;
+  --spacing-16: 16px;
+  --spacing-24: 24px;
+  --spacing-32: 32px;
+  --spacing-64: 64px;
+  --spacing-112: 112px;
+  --spacing-160: 160px;
+
+  /* Layout */
+  --page-max-width: 1360px;
+}
+
+/* Reset & Box Sizing */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border-radius: 0 !important; /* Strict 0px brutalist radius */
+}
+
+body {
+  background-color: var(--color-bone-canvas);
+  color: var(--color-ink-black);
+  font-family: var(--font-primary);
+  font-size: var(--text-body);
+  line-height: 1.45;
+  letter-spacing: -0.4px;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header & Navigation */
+header.site-header {
+  width: 100%;
+  border-bottom: 1px solid var(--color-ink-black);
+  padding: var(--spacing-24) 0;
+  background-color: var(--color-bone-canvas);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.nav-container {
+  max-width: var(--page-max-width);
+  margin: 0 auto;
+  padding: 0 var(--spacing-32);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.logo-lockup {
+  display: flex;
+  flex-direction: column;
+}
+
+.logo-lockup .brand-title {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+  text-decoration: none;
+  color: var(--color-ink-black);
+  text-transform: uppercase;
+}
+
+.logo-lockup .brand-sub {
+  font-size: 12px;
+  color: var(--color-ink-black);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+nav.main-nav {
+  display: flex;
+  gap: var(--spacing-32);
+}
+
+nav.main-nav a {
+  color: var(--color-ink-black);
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.3px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid transparent;
+  text-transform: uppercase;
+}
+
+nav.main-nav a:hover,
+nav.main-nav a.active {
+  border-bottom: 2px solid var(--color-ink-black);
+}
+
+/* Main Content Container */
+main.site-content {
+  flex: 1;
+  max-width: var(--page-max-width);
+  width: 100%;
+  margin: 0 auto;
+  padding: var(--spacing-64) var(--spacing-32) var(--spacing-112);
+}
+
+/* Hero & Editorial Titles */
+.hero-section {
+  margin-bottom: var(--spacing-64);
+  border-bottom: 1px solid var(--color-ink-black);
+  padding-bottom: var(--spacing-48);
+}
+
+.metadata-pill {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: var(--spacing-16);
+  display: inline-block;
+  border: 1px solid var(--color-ink-black);
+  padding: 4px 10px;
+  background-color: var(--color-stone-veil);
+}
+
+h1.editorial-headline {
+  font-size: var(--text-heading);
+  line-height: 0.95;
+  letter-spacing: -2px;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: var(--spacing-24);
+}
+
+p.hero-lead {
+  font-size: clamp(18px, 2.2vw, 24px);
+  line-height: 1.35;
+  letter-spacing: -0.5px;
+  max-width: 900px;
+  color: var(--color-ink-black);
+}
+
+/* Section Containers & Grids */
+.editorial-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: var(--spacing-32);
+  margin-bottom: var(--spacing-64);
+}
+
+.col-12 { grid-column: span 12; }
+.col-8 { grid-column: span 8; }
+.col-6 { grid-column: span 6; }
+.col-4 { grid-column: span 4; }
+
+/* Brutalist Panels & Cards */
+.brutalist-panel {
+  background-color: var(--color-bone-canvas);
+  border: 1px solid var(--color-ink-black);
+  padding: var(--spacing-32);
+  position: relative;
+}
+
+.panel-stone {
+  background-color: var(--color-stone-veil);
+  border: 1px solid var(--color-ink-black);
+  padding: var(--spacing-32);
+}
+
+.panel-header {
+  border-bottom: 1px solid var(--color-ink-black);
+  padding-bottom: var(--spacing-16);
+  margin-bottom: var(--spacing-24);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.panel-header h2 {
+  font-size: var(--text-subheading);
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -1px;
+  text-transform: uppercase;
+}
+
+.panel-header .header-meta {
+  font-size: 13px;
+  font-family: var(--font-mono);
+}
+
+/* Form Controls — Flat, Sharp, Monochromatic */
+.form-group {
+  margin-bottom: var(--spacing-24);
+}
+
+.form-group label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: var(--spacing-8);
+}
+
+.form-group .field-hint {
+  font-size: 13px;
+  color: #555;
+  margin-top: 4px;
+}
+
+input[type="text"],
+input[type="number"],
+input[type="file"],
+select {
+  width: 100%;
+  padding: 12px 14px;
+  background-color: var(--color-bone-canvas);
+  border: 1px solid var(--color-ink-black);
+  color: var(--color-ink-black);
+  font-family: var(--font-primary);
+  font-size: 16px;
+  outline: none;
+}
+
+input:focus,
+select:focus {
+  outline: 2px solid var(--color-ink-black);
+}
+
+/* Checkbox & Radio Controls */
+.checkbox-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.checkbox-item input[type="checkbox"] {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--color-ink-black);
+  background-color: var(--color-bone-canvas);
+  display: grid;
+  place-content: center;
+  cursor: pointer;
+}
+
+.checkbox-item input[type="checkbox"]:checked::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  background-color: var(--color-ink-black);
+}
+
+/* Underlined Buttons / Actions */
+.action-bar {
+  display: flex;
+  gap: var(--spacing-24);
+  align-items: center;
+  margin-top: var(--spacing-32);
+  flex-wrap: wrap;
+}
+
+button.btn-brutalist,
+a.btn-brutalist {
+  display: inline-block;
+  background-color: var(--color-ink-black);
+  color: var(--color-bone-canvas);
+  border: 1px solid var(--color-ink-black);
+  padding: 14px 28px;
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: opacity 0.15s ease;
+}
+
+button.btn-brutalist:hover,
+a.btn-brutalist:hover {
+  opacity: 0.85;
+}
+
+button.btn-outline,
+a.btn-outline {
+  display: inline-block;
+  background-color: transparent;
+  color: var(--color-ink-black);
+  border: 1px solid var(--color-ink-black);
+  padding: 14px 24px;
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+button.btn-outline:hover,
+a.btn-outline:hover {
+  background-color: var(--color-stone-veil);
+}
+
+a.text-link,
+button.btn-link {
+  background: none;
+  border: none;
+  color: var(--color-ink-black);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  padding: 0;
+}
+
+/* Brutalist Tables */
+.table-wrapper {
+  overflow-x: auto;
+  margin: var(--spacing-24) 0;
+  border: 1px solid var(--color-ink-black);
+}
+
+table.brutalist-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 15px;
+}
+
+table.brutalist-table th {
+  background-color: var(--color-stone-veil);
+  color: var(--color-ink-black);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-size: 13px;
+  padding: 12px 16px;
+  border-bottom: 2px solid var(--color-ink-black);
+}
+
+table.brutalist-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-stone-veil);
+  font-family: var(--font-mono);
+  font-size: 14px;
+}
+
+table.brutalist-table tr:last-child td {
+  border-bottom: none;
+}
+
+/* Metric Summary Stat Blocks */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--spacing-16);
+  margin: var(--spacing-24) 0;
+}
+
+.stat-box {
+  border: 1px solid var(--color-ink-black);
+  padding: var(--spacing-16);
+  background-color: var(--color-bone-canvas);
+}
+
+.stat-box .stat-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: var(--spacing-8);
+}
+
+.stat-box .stat-value {
+  font-size: 28px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  letter-spacing: -1px;
+}
+
+.stat-box .stat-desc {
+  font-size: 12px;
+  color: #555;
+  margin-top: 4px;
+}
+
+/* Chart Container & Embeds */
+.chart-box {
+  width: 100%;
+  border: 1px solid var(--color-ink-black);
+  padding: var(--spacing-16);
+  background-color: var(--color-bone-canvas);
+  margin-top: var(--spacing-24);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 250px;
+}
+
+.chart-box svg {
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  display: block;
+}
+
+/* Status Notifications */
+.status-banner {
+  padding: 14px 18px;
+  border: 1px solid var(--color-ink-black);
+  margin-bottom: var(--spacing-24);
+  font-size: 14px;
+  font-family: var(--font-mono);
+  display: none;
+}
+
+.status-banner.show {
+  display: block;
+}
+
+.status-banner.info {
+  background-color: var(--color-stone-veil);
+}
+
+.status-banner.error {
+  background-color: var(--color-ink-black);
+  color: var(--color-bone-canvas);
+}
+
+/* Footer */
+footer.site-footer {
+  border-top: 1px solid var(--color-ink-black);
+  padding: var(--spacing-48) 0;
+  background-color: var(--color-bone-canvas);
+}
+
+.footer-container {
+  max-width: var(--page-max-width);
+  margin: 0 auto;
+  padding: 0 var(--spacing-32);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  letter-spacing: -0.2px;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 900px) {
+  .nav-container {
+    flex-direction: column;
+    gap: var(--spacing-16);
+  }
+  nav.main-nav {
+    flex-wrap: wrap;
+    gap: var(--spacing-16);
+  }
+  .editorial-grid {
+    grid-template-columns: 1fr;
+  }
+  .col-8, .col-6, .col-4 {
+    grid-column: span 12;
+  }
+  .footer-container {
+    flex-direction: column;
+    gap: var(--spacing-16);
+    text-align: center;
+  }
+}

@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Robust Statistics on Sensor Streams — Overview{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+  <span class="metadata-pill">Algorithm Design & Analysis • Research Project</span>
+  <h1 class="editorial-headline">Robust Statistics<br>on Sensor Streams</h1>
+  <p class="hero-lead">
+    Investigating efficient order-statistic selection algorithms on static sensor data and 
+    evaluating fault-resilient sliding-window median filtering against mean filtering on real-world IoT streams.
+  </p>
+  <div class="action-bar">
+    <a href="/selection" class="btn-brutalist">Launch Selection Laboratory</a>
+    <a href="/filtering" class="btn-outline">Open Sliding-Window Stream Analysis</a>
+  </div>
+</section>
+
+<!-- Research Questions -->
+<div class="editorial-grid">
+  <div class="col-12">
+    <div class="panel-header">
+      <h2>Core Research Inquiries</h2>
+      <span class="header-meta">RQ-01 to RQ-03</span>
+    </div>
+  </div>
+
+  <div class="col-4">
+    <div class="brutalist-panel">
+      <span class="metadata-pill">RQ-01 • Crossover</span>
+      <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 12px; text-transform: uppercase;">Theoretical vs Practical</h3>
+      <p style="font-size: 15px; color: #333;">
+        At what data sizes does guaranteed worst-case linear-time Median-of-Medians outperform simpler methods like 
+        Randomized Quickselect or optimized library sorting ($\Theta(n \log n)$)?
+      </p>
+    </div>
+  </div>
+
+  <div class="col-4">
+    <div class="brutalist-panel">
+      <span class="metadata-pill">RQ-02 • Fault Resilience</span>
+      <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 12px; text-transform: uppercase;">50% Breakdown Point</h3>
+      <p style="font-size: 15px; color: #333;">
+        How resilient is sliding-window median filtering to impulse noise, sensor freezes (stuck-at), and additive spikes 
+        compared to classical moving average (mean) filters?
+      </p>
+    </div>
+  </div>
+
+  <div class="col-4">
+    <div class="brutalist-panel">
+      <span class="metadata-pill">RQ-03 • Window Dynamics</span>
+      <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 12px; text-transform: uppercase;">Scale Trade-offs</h3>
+      <p style="font-size: 15px; color: #333;">
+        How does window size $w$ affect computational latency ($O(\log w)$ via two heaps), outlier suppression capability, 
+        and responsiveness to legitimate physical trend shifts?
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- Architecture & Two Core Modules -->
+<div class="editorial-grid">
+  <div class="col-6">
+    <div class="panel-stone">
+      <span class="metadata-pill">Module A</span>
+      <h2 style="font-size: 26px; font-weight: 700; margin-bottom: 16px; text-transform: uppercase;">Selection Laboratory</h2>
+      <p style="font-size: 16px; margin-bottom: 24px;">
+        Compare Sort-then-Pick, Randomized Quickselect (with 3-way partition), and deterministic Median-of-Medians 
+        (groups of 5) on real sensor features and synthetic distributions.
+      </p>
+      <ul style="list-style: none; margin-bottom: 24px; font-size: 14px; line-height: 1.8;">
+        <li>— 1-indexed order statistic selection ($k \in [1, n]$)</li>
+        <li>— Nanosecond-precision runtime evaluation</li>
+        <li>— Cross-check verification against sorted array ground truth</li>
+        <li>— Theoretical recurrence comparison ($T(n) \le T(n/5) + T(7n/10) + O(n)$)</li>
+      </ul>
+      <a href="/selection" class="text-link">Explore Selection Module →</a>
+    </div>
+  </div>
+
+  <div class="col-6">
+    <div class="panel-stone">
+      <span class="metadata-pill">Module B</span>
+      <h2 style="font-size: 26px; font-weight: 700; margin-bottom: 16px; text-transform: uppercase;">Sliding-Window Stream</h2>
+      <p style="font-size: 16px; margin-bottom: 24px;">
+        Continuous stream filtering using dual heaps (max-heap and min-heap) with lazy deletion and periodic compaction, 
+        evaluating fault suppression under controlled experimental corruption.
+      </p>
+      <ul style="list-style: none; margin-bottom: 24px; font-size: 14px; line-height: 1.8;">
+        <li>— Amortized $O(\log w)$ update latency, $O(1)$ query</li>
+        <li>— Real-time comparison: Median Filter vs Moving Average (Mean)</li>
+        <li>— Quantitative accuracy metrics: MAE, RMSE, and Max Absolute Deviation</li>
+        <li>— Controlled fault injection: Impulse outliers, stuck-at sensor faults, noise spikes</li>
+      </ul>
+      <a href="/filtering" class="text-link">Explore Stream Filtering →</a>
+    </div>
+  </div>
+</div>
+
+<!-- Datasets Overview -->
+<div class="brutalist-panel">
+  <div class="panel-header">
+    <h2>Real-World Datasets Tested</h2>
+    <span class="header-meta">Data Ingestion Engine</span>
+  </div>
+  <div class="editorial-grid" style="margin-bottom: 0;">
+    <div class="col-6">
+      <h3 style="font-size: 18px; font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">1. UCI Air Quality Dataset</h3>
+      <p style="font-size: 14px; line-height: 1.6; color: #333;">
+        9,358 hourly records from March 2004 to February 2005 collected by 5 metal-oxide sensors deployed in an Italian city. 
+        Features include CO, NMHC, Benzene, NOx, NO2, Temperature, and Relative Humidity. Handles <code>-200</code> missing-value sentinels explicitly.
+      </p>
+    </div>
+    <div class="col-6">
+      <h3 style="font-size: 18px; font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">2. Intel Berkeley Research Lab</h3>
+      <p style="font-size: 14px; line-height: 1.6; color: #333;">
+        2.3 million physical readings from 54 Mica2Dot motes deployed throughout the Berkeley lab. Logs temperature, humidity, light, 
+        and battery voltage with epoch indexing. Preserves mote-specific series without cross-device contamination.
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

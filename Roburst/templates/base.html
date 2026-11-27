@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Robust Statistics on Sensor Streams{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-container">
+      <div class="logo-lockup">
+        <a href="/" class="brand-title">Robust Statistics</a>
+        <span class="brand-sub">Sensor Streams Research & Laboratory</span>
+      </div>
+      <nav class="main-nav">
+        <a href="/" class="{% if request.path == '/' %}active{% endif %}">Overview</a>
+        <a href="/selection" class="{% if request.path == '/selection' %}active{% endif %}">Selection Lab</a>
+        <a href="/filtering" class="{% if request.path == '/filtering' %}active{% endif %}">Sliding Window</a>
+        <a href="/experiments" class="{% if request.path == '/experiments' %}active{% endif %}">Experiments</a>
+        <a href="/methodology" class="{% if request.path == '/methodology' %}active{% endif %}">Methodology</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div>
+        <strong>Algorithm Design and Analysis Research Group</strong><br>
+        <span>Three-Member University Project • Robust Statistics on Sensor Streams</span>
+      </div>
+      <div>
+        <span>Monochrome Brutalist Interface • Palette: #efedea / #191919 / #e3e1de</span>
+      </div>
+    </div>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

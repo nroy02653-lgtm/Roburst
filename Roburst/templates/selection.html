@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}Selection Algorithm Laboratory — Robust Statistics{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+  <span class="metadata-pill">Module A • Empirical & Theoretical Selection</span>
+  <h1 class="editorial-headline">Selection Laboratory</h1>
+  <p class="hero-lead">
+    Execute and compare order-statistic selection algorithms on real sensor measurements. 
+    Verify exact mathematical agreement against sorted reference values and measure microsecond runtime.
+  </p>
+</section>
+
+<div id="status-banner" class="status-banner"></div>
+
+<div class="editorial-grid">
+  <!-- Left Panel: Configuration -->
+  <div class="col-4">
+    <div class="brutalist-panel">
+      <div class="panel-header">
+        <h2>Configuration</h2>
+        <span class="header-meta">Parameters</span>
+      </div>
+
+      <form id="selection-form">
+        <div class="form-group">
+          <label for="dataset-select">Select Dataset</label>
+          <select id="dataset-select">
+            <option value="">Loading datasets...</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="mote-group" style="display: none;">
+          <label for="mote-select">Sensor Mote ID (1–54)</label>
+          <select id="mote-select">
+            <option value="1">Mote 1</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="feature-select">Sensor Feature / Attribute</label>
+          <select id="feature-select">
+            <option value="">Select a dataset first</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="missing-strategy">Missing-Value Strategy</label>
+          <select id="missing-strategy">
+            <option value="drop">Drop Sentinels (-200 / NaN)</option>
+            <option value="interpolate">Linear Interpolation</option>
+            <option value="ffill">Forward Fill</option>
+          </select>
+          <div class="field-hint">Sentinels like -200 are never treated as physical readings.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="k-input">Order Statistic (k-th Smallest)</label>
+          <input type="number" id="k-input" min="1" placeholder="e.g. 500">
+          <div style="margin-top: 8px;">
+            <button type="button" id="btn-median-shortcut" class="btn-link">Set to Median (k = ⌈n/2⌉)</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Algorithms to Execute</label>
+          <label class="checkbox-item">
+            <input type="checkbox" id="algo-sort" value="Sort-Select" checked>
+            <span>Sort-then-Pick (Θ(n log n))</span>
+          </label>
+          <label class="checkbox-item">
+            <input type="checkbox" id="algo-rand" value="Randomized-Select" checked>
+            <span>Randomized Quickselect (Exp. Θ(n))</span>
+          </label>
+          <label class="checkbox-item">
+            <input type="checkbox" id="algo-mom" value="Median-of-Medians" checked>
+            <span>Median-of-Medians (Worst Θ(n))</span>
+          </label>
+        </div>
+
+        <div class="action-bar" style="margin-top: 24px;">
+          <button type="submit" id="btn-run-selection" class="btn-brutalist">Run Algorithms</button>
+        </div>
+      </form>
+
+      <!-- CSV Upload Box -->
+      <div style="margin-top: 40px; border-top: 1px solid var(--color-ink-black); padding-top: 20px;">
+        <label style="display: block; font-size: 13px; font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">
+          Or Upload Custom Sensor CSV
+        </label>
+        <input type="file" id="custom-csv-file" accept=".csv,.txt,.tsv" style="margin-bottom: 8px;">
+        <button type="button" id="btn-upload-csv" class="btn-outline" style="width: 100%; padding: 10px;">Upload & Parse</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Panel: Results & Verification -->
+  <div class="col-8">
+    <div class="brutalist-panel">
+      <div class="panel-header">
+        <h2>Execution Output</h2>
+        <span class="header-meta" id="result-status">Awaiting Execution</span>
+      </div>
+
+      <div class="stat-grid" id="stat-cards">
+        <div class="stat-box">
+          <div class="stat-label">Computed Value</div>
+          <div class="stat-value" id="stat-value">—</div>
+          <div class="stat-desc">k-th smallest element</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Dataset Size (n)</div>
+          <div class="stat-value" id="stat-n">—</div>
+          <div class="stat-desc">Usable readings</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Target Statistic (k)</div>
+          <div class="stat-value" id="stat-k">—</div>
+          <div class="stat-desc">1-indexed rank</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Agreement Verification</div>
+          <div class="stat-value" id="stat-agreement">—</div>
+          <div class="stat-desc">Cross-algorithm consensus</div>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="brutalist-table">
+          <thead>
+            <tr>
+              <th>Algorithm</th>
+              <th>Selected Value</th>
+              <th>Execution Time (ms)</th>
+              <th>Correctness Check</th>
+            </tr>
+          </thead>
+          <tbody id="results-table-body">
+            <tr>
+              <td colspan="4" style="text-align: center; color: #666; padding: 24px;">
+                Select a dataset and press "Run Algorithms" to compute order statistics.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="action-bar" style="margin-top: 16px;">
+        <button id="btn-export-selection" class="btn-outline" style="display: none;">Export Results as CSV</button>
+      </div>
+    </div>
+
+    <!-- Algorithm Deep Dive Cards -->
+    <div class="editorial-grid" style="margin-top: 32px; margin-bottom: 0;">
+      <div class="col-4">
+        <div class="panel-stone">
+          <h3 style="font-size: 16px; font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">Sort-then-Pick</h3>
+          <p style="font-size: 13px; line-height: 1.5; color: #333;">
+            Sorts input copy in non-decreasing order via Timsort ($\Theta(n \log n)$). Highly optimized C routines make it competitive on small datasets ($n < 10^4$).
+          </p>
+        </div>
+      </div>
+      <div class="col-4">
+        <div class="panel-stone">
+          <h3 style="font-size: 16px; font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">Randomized Quickselect</h3>
+          <p style="font-size: 13px; line-height: 1.5; color: #333;">
+            Chooses random pivot and uses 3-way partition. Expected time is $\Theta(n)$ ($E[T(n)] \le 4n$). Low constant factor makes it practically fastest.
+          </p>
+        </div>
+      </div>
+      <div class="col-4">
+        <div class="panel-stone">
+          <h3 style="font-size: 16px; font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">Median-of-Medians</h3>
+          <p style="font-size: 13px; line-height: 1.5; color: #333;">
+            CLRS deterministic SELECT. Groups into 5s, finds medians, guarantees 30/70 split. Worst-case $\Theta(n)$ but higher overhead.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/selection.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}Methodology & Algorithmic Foundations — Robust Statistics{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+  <span class="metadata-pill">Academic Foundation • Algorithms & Data Structures</span>
+  <h1 class="editorial-headline">Methodology & Theory</h1>
+  <p class="hero-lead">
+    Formal problem definitions, algorithmic recurrences, two-heap streaming invariants, 
+    breakdown points in robust statistics, and dataset parsing specifications.
+  </p>
+</section>
+
+<!-- Section 1: Algorithmic Specifications & Recurrences -->
+<div class="brutalist-panel" style="margin-bottom: 48px;">
+  <div class="panel-header">
+    <h2>1. Order Statistics & Selection Complexity</h2>
+    <span class="header-meta">CLRS Chapter 9</span>
+  </div>
+
+  <div class="editorial-grid" style="margin-bottom: 0;">
+    <div class="col-4">
+      <h3 style="font-size: 18px; font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">Sort-then-Pick</h3>
+      <p style="font-size: 14px; line-height: 1.6; color: #333; margin-bottom: 12px;">
+        Sorts array copy $A$ in non-decreasing order and accesses $A[k-1]$.
+      </p>
+      <div style="font-family: var(--font-mono); font-size: 13px; background-color: var(--color-stone-veil); padding: 12px;">
+        Time: Θ(n log n)<br>
+        Space: O(n)<br>
+        Constants: Extremely low
+      </div>
+    </div>
+
+    <div class="col-4">
+      <h3 style="font-size: 18px; font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">Randomized Quickselect</h3>
+      <p style="font-size: 14px; line-height: 1.6; color: #333; margin-bottom: 12px;">
+        Partitions around a uniformly random pivot using 3-way partition.
+      </p>
+      <div style="font-family: var(--font-mono); font-size: 13px; background-color: var(--color-stone-veil); padding: 12px;">
+        E[T(n)] = Θ(n)<br>
+        Worst-case: O(n²)<br>
+        Recursion bound: E[T(n)] ≤ 4n
+      </div>
+    </div>
+
+    <div class="col-4">
+      <h3 style="font-size: 18px; font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">Median-of-Medians (SELECT)</h3>
+      <p style="font-size: 14px; line-height: 1.6; color: #333; margin-bottom: 12px;">
+        CLRS deterministic linear selection. Groups into 5s to choose pivot.
+      </p>
+      <div style="font-family: var(--font-mono); font-size: 13px; background-color: var(--color-stone-veil); padding: 12px;">
+        Worst-case: Θ(n)<br>
+        T(n) ≤ T(⌈n/5⌉) + T(7n/10 + 6) + O(n)<br>
+        Constant factor: ~15x–30x higher
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Section 2: Two-Heap Sliding-Window Architecture -->
+<div class="brutalist-panel" style="margin-bottom: 48px;">
+  <div class="panel-header">
+    <h2>2. Dual-Heap Sliding Window Architecture</h2>
+    <span class="header-meta">LeetCode 480 & HelloInterview Engineering</span>
+  </div>
+
+  <div class="editorial-grid" style="margin-bottom: 0;">
+    <div class="col-6">
+      <h3 style="font-size: 18px; font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">Invariants & Rebalancing</h3>
+      <p style="font-size: 14px; line-height: 1.6; color: #333; margin-bottom: 16px;">
+        To maintain the running median over a sliding window of size $w$, we maintain:
+      </p>
+      <ul style="font-size: 14px; line-height: 1.8; list-style: none; padding-left: 0;">
+        <li>— <strong>Max-Heap $L$</strong>: Stores the $\lceil w/2 \rceil$ smallest active elements.</li>
+        <li>— <strong>Min-Heap $R$</strong>: Stores the $\lfloor w/2 \rfloor$ largest active elements.</li>
+        <li>— <strong>Invariant 1</strong>: $\max(L) \le \min(R)$ for all active elements.</li>
+        <li>— <strong>Invariant 2</strong>: $|L| = |R|$ or $|L| = |R| + 1$.</li>
+        <li>— <strong>Convention</strong>: For odd $w$, median is $\text{top}(L)$. For even $w$, median is $(\text{top}(L) + \text{top}(R)) / 2.0$.</li>
+      </ul>
+    </div>
+
+    <div class="col-6">
+      <h3 style="font-size: 18px; font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">Lazy Deletion & Compaction</h3>
+      <p style="font-size: 14px; line-height: 1.6; color: #333; margin-bottom: 16px;">
+        Searching a binary heap for an outgoing expired element costs $O(w)$. Instead:
+      </p>
+      <ul style="font-size: 14px; line-height: 1.8; list-style: none; padding-left: 0;">
+        <li>— <strong>Monotonic Entry IDs</strong>: Every reading is assigned a unique ID, cleanly handling duplicate values.</li>
+        <li>— <strong>Lazy Deletion</strong>: Expired IDs are added to <code>deleted_ids</code>. Roots are pruned lazily on queries.</li>
+        <li>— <strong>Periodic Compaction</strong>: When accumulated stale entries exceed window size $w$, heaps are rebuilt from active history in $O(w)$ time.</li>
+        <li>— <strong>Amortized Complexity</strong>: Insertion $O(\log w)$, deletion $O(\log w)$ amortized, median retrieval $O(1)$, memory strictly $O(w)$.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- Section 3: Robust Statistics & Breakdown Points -->
+<div class="brutalist-panel" style="margin-bottom: 48px;">
+  <div class="panel-header">
+    <h2>3. Robust Statistics: Breakdown Points</h2>
+    <span class="header-meta">Median vs Mean Baseline</span>
+  </div>
+
+  <p style="font-size: 15px; line-height: 1.6; color: #333; margin-bottom: 20px;">
+    The breakdown point $\epsilon^*$ is the smallest proportion of arbitrary contamination that can force an estimator to take arbitrarily large or small values.
+  </p>
+
+  <div class="editorial-grid" style="margin-bottom: 0;">
+    <div class="col-6">
+      <div class="panel-stone">
+        <h3 style="font-size: 18px; font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">Sample Mean: 0% Breakdown</h3>
+        <p style="font-size: 14px; line-height: 1.6; color: #333;">
+          A single aberrant measurement $x_i \to \infty$ pulls the sample mean $\bar{x} = \frac{1}{n} \sum x_i \to \infty$. 
+          Moving average filters exhibit zero resilience to impulse transmission drops or sensor spikes.
+        </p>
+      </div>
+    </div>
+    <div class="col-6">
+      <div class="panel-stone">
+        <h3 style="font-size: 18px; font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">Sample Median: 50% Breakdown</h3>
+        <p style="font-size: 14px; line-height: 1.6; color: #333;">
+          Up to $\lfloor (w-1)/2 \rfloor$ measurements in a window can be completely corrupted without shifting the median beyond 
+          the range of uncorrupted readings. This guarantees high fault tolerance for environmental monitoring.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Section 4: Academic References -->
+<div class="brutalist-panel">
+  <div class="panel-header">
+    <h2>4. Academic References & Literature</h2>
+    <span class="header-meta">Bibliography</span>
+  </div>
+
+  <ol style="font-size: 14px; line-height: 1.8; padding-left: 20px; color: #333;">
+    <li>T. H. Cormen, C. E. Leiserson, R. L. Rivest, and C. Stein. <em>Introduction to Algorithms</em>, 4th ed. MIT Press, 2022. Chapter 6 (Heapsort) & Chapter 9 (Medians and Order Statistics).</li>
+    <li>M. Blum, R. W. Floyd, V. R. Pratt, R. L. Rivest, and R. E. Tarjan. "Time bounds for selection." <em>Journal of Computer and System Sciences</em>, 7(4):448-461, 1973.</li>
+    <li>S. De Vito, E. Massera, M. Piga, L. Martinotto, and G. Di Francia. "On field calibration of an electronic nose for benzene estimation in an urban environment." <em>Sensors and Actuators B: Chemical</em>, 129(2):750-757, 2008. (UCI Air Quality Dataset).</li>
+    <li>P. Bodík, W. Hong, C. Guestrin, S. Madden, M. Paskin, and R. Thibaux. "Intel Lab Data." MIT CSAIL / Intel Research Berkeley, 2004.</li>
+    <li>F. R. Hampel. "The influence curve and its role in robust estimation." <em>Journal of the American Statistical Association</em>, 69(346):383-393, 1974.</li>
+    <li>WPILib Documentation. "Median Filter and Outlier Rejection in Robotics Sensors." FIRST Robotics Library, 2024.</li>
+  </ol>
+</div>
+{% endblock %}

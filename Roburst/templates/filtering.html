@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}Sliding-Window Sensor Analysis — Robust Statistics{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+  <span class="metadata-pill">Module B • Stream Processing & Fault Resilience</span>
+  <h1 class="editorial-headline">Sliding-Window Analysis</h1>
+  <p class="hero-lead">
+    Continuous running median computation using a balanced two-heap structure with lazy deletion and compaction. 
+    Evaluate the 50% breakdown point of the median filter against moving average under synthetic fault injection.
+  </p>
+</section>
+
+<div id="status-banner" class="status-banner"></div>
+
+<div class="editorial-grid">
+  <!-- Left Column: Controls -->
+  <div class="col-4">
+    <div class="brutalist-panel">
+      <div class="panel-header">
+        <h2>Stream Configuration</h2>
+        <span class="header-meta">Dual-Heap Engine</span>
+      </div>
+
+      <form id="filtering-form">
+        <div class="form-group">
+          <label for="filter-dataset-select">Select Dataset</label>
+          <select id="filter-dataset-select">
+            <option value="">Loading datasets...</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="filter-mote-group" style="display: none;">
+          <label for="filter-mote-select">Sensor Mote ID (1–54)</label>
+          <select id="filter-mote-select">
+            <option value="1">Mote 1</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="filter-feature-select">Sensor Feature / Column</label>
+          <select id="filter-feature-select">
+            <option value="">Select a dataset first</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="window-size-input">Sliding Window Size (w)</label>
+          <input type="number" id="window-size-input" value="11" min="1" max="101" step="2">
+          <div class="field-hint">Odd windows yield exact sample medians; even windows take arithmetic mean.</div>
+        </div>
+
+        <div style="border-top: 1px solid var(--color-ink-black); margin: 20px 0; padding-top: 16px;">
+          <h3 style="font-size: 14px; font-weight: 700; text-transform: uppercase; margin-bottom: 12px;">Artificial Fault Injection</h3>
+
+          <div class="form-group">
+            <label for="fault-type-select">Fault Model</label>
+            <select id="fault-type-select">
+              <option value="impulse">Impulse Outliers (ADC Spikes)</option>
+              <option value="stuck_at">Stuck-at Fault (Hardware Freeze)</option>
+              <option value="noise_spike">Additive Noise Spikes</option>
+              <option value="none">No Faults (Clean Stream)</option>
+            </select>
+          </div>
+
+          <div class="form-group" id="group-fault-rate">
+            <label for="fault-rate-input">Fault Rate (%)</label>
+            <input type="number" id="fault-rate-input" value="5" min="0" max="40" step="1">
+          </div>
+
+          <div class="form-group" id="group-magnitude">
+            <label for="magnitude-input">Magnitude Factor (× StdDev)</label>
+            <input type="number" id="magnitude-input" value="6" min="1" max="30" step="1">
+          </div>
+
+          <div class="form-group">
+            <label for="seed-input">Random Seed</label>
+            <input type="number" id="seed-input" value="42">
+          </div>
+        </div>
+
+        <div class="action-bar" style="margin-top: 24px;">
+          <button type="submit" id="btn-run-filter" class="btn-brutalist">Run Stream Filter</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Right Column: Visualization and Metrics -->
+  <div class="col-8">
+    <div class="brutalist-panel">
+      <div class="panel-header">
+        <h2>Filtering Performance</h2>
+        <span class="header-meta" id="filter-status">Ready</span>
+      </div>
+
+      <!-- Stat Cards -->
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="stat-label">Median Filter MAE</div>
+          <div class="stat-value" id="val-med-mae">—</div>
+          <div class="stat-desc">Deviation from clean baseline</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Mean Filter MAE</div>
+          <div class="stat-value" id="val-mean-mae">—</div>
+          <div class="stat-desc">Deviation from clean baseline</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Median Filter RMSE</div>
+          <div class="stat-value" id="val-med-rmse">—</div>
+          <div class="stat-desc">Penalizes large errors</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Faults Injected</div>
+          <div class="stat-value" id="val-fault-count">—</div>
+          <div class="stat-desc">Artificial anomalies</div>
+        </div>
+      </div>
+
+      <!-- Two-Heap State Inspector -->
+      <div class="panel-stone" style="margin: 20px 0; padding: 16px 20px;">
+        <span class="metadata-pill" style="font-size: 11px;">Data Structure State</span>
+        <div style="display: flex; gap: 24px; font-family: var(--font-mono); font-size: 13px; margin-top: 8px; flex-wrap: wrap;">
+          <div>Active Elements: <strong id="heap-active">—</strong></div>
+          <div>Max-Heap L (Lower): <strong id="heap-lower">—</strong></div>
+          <div>Min-Heap R (Upper): <strong id="heap-upper">—</strong></div>
+          <div>Pending Stale Entries: <strong id="heap-stale">—</strong></div>
+        </div>
+      </div>
+
+      <!-- Plot SVG Container -->
+      <div class="chart-box" id="stream-chart-container">
+        <span style="color: #666; font-size: 14px;">Monochrome time-series chart will render here upon execution.</span>
+      </div>
+
+      <div class="action-bar" style="margin-top: 24px;">
+        <button id="btn-export-filter" class="btn-outline" style="display: none;">Export Accuracy Metrics as CSV</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/filtering.js') }}"></script>
+{% endblock %}

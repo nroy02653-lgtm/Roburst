@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Experiments & Empirical Comparison — Robust Statistics{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+  <span class="metadata-pill">Evaluation & Benchmarks • Empirical Analysis</span>
+  <h1 class="editorial-headline">Experiments & Comparison</h1>
+  <p class="hero-lead">
+    Empirical evaluation of order-statistic selection runtimes across input distributions and input sizes, 
+    crossover points, and sliding-window sensitivity studies.
+  </p>
+</section>
+
+<div id="status-banner" class="status-banner"></div>
+
+<!-- Experiment A: Selection Runtimes -->
+<div class="brutalist-panel" style="margin-bottom: 48px;">
+  <div class="panel-header">
+    <h2>Experiment A — Selection Runtime Comparison</h2>
+    <span class="header-meta">High-Resolution CPU Timings</span>
+  </div>
+
+  <p style="font-size: 15px; margin-bottom: 24px; color: #333; max-width: 900px;">
+    We compare Sort-then-Pick ($\Theta(n \log n)$), Randomized Quickselect (Expected $\Theta(n)$), and deterministic 
+    Median-of-Medians (Guaranteed worst-case $\Theta(n)$) across varying array sizes $n \in [10^2, 2.5 \times 10^4]$ 
+    and diverse input distributions.
+  </p>
+
+  <div class="editorial-grid" style="margin-bottom: 24px;">
+    <div class="col-6">
+      <label style="display: block; font-size: 13px; font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">
+        Tested Input Distributions
+      </label>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+        <label class="checkbox-item"><input type="checkbox" id="dist-random" value="random" checked> Random Uniform</label>
+        <label class="checkbox-item"><input type="checkbox" id="dist-sorted" value="sorted" checked> Pre-Sorted</label>
+        <label class="checkbox-item"><input type="checkbox" id="dist-reverse" value="reverse_sorted" checked> Reverse-Sorted</label>
+        <label class="checkbox-item"><input type="checkbox" id="dist-duplicate" value="duplicate_heavy" checked> Duplicate-Heavy</label>
+      </div>
+    </div>
+    <div class="col-6" style="display: flex; align-items: flex-end; justify-content: flex-end;">
+      <button id="btn-run-benchmark" class="btn-brutalist">Run Selection Benchmark</button>
+    </div>
+  </div>
+
+  <!-- Distribution Tabs for Chart View -->
+  <div id="dist-tabs" style="display: none; border-bottom: 1px solid var(--color-ink-black); margin-top: 32px; gap: 16px;">
+    <button class="btn-link dist-tab-btn active" data-dist="random" style="padding-bottom: 6px;">Random</button>
+    <button class="btn-link dist-tab-btn" data-dist="sorted" style="padding-bottom: 6px;">Sorted</button>
+    <button class="btn-link dist-tab-btn" data-dist="reverse_sorted" style="padding-bottom: 6px;">Reverse-Sorted</button>
+    <button class="btn-link dist-tab-btn" data-dist="duplicate_heavy" style="padding-bottom: 6px;">Duplicate-Heavy</button>
+  </div>
+
+  <!-- Runtime Plot Box -->
+  <div class="chart-box" id="benchmark-chart-container">
+    <span style="color: #666; font-size: 14px;">Runtime vs n plot will appear here after benchmark execution.</span>
+  </div>
+
+  <!-- Crossover Discussion Box -->
+  <div class="panel-stone" id="crossover-box" style="margin-top: 24px; display: none;">
+    <h3 style="font-size: 15px; font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">Observed Crossover Analysis</h3>
+    <ul id="crossover-notes" style="font-size: 14px; line-height: 1.8; list-style: none;"></ul>
+  </div>
+
+  <!-- Data Table -->
+  <div class="table-wrapper" id="benchmark-table-wrapper" style="margin-top: 24px; display: none;">
+    <table class="brutalist-table">
+      <thead>
+        <tr>
+          <th>Distribution</th>
+          <th>Algorithm</th>
+          <th>Input Size (n)</th>
+          <th>Mean Time (ms)</th>
+          <th>Median Time (ms)</th>
+          <th>StdDev (ms)</th>
+        </tr>
+      </thead>
+      <tbody id="benchmark-table-body"></tbody>
+    </table>
+  </div>
+
+  <div class="action-bar" style="margin-top: 16px;">
+    <button id="btn-export-benchmark-csv" class="btn-outline" style="display: none;">Export Benchmark Data as CSV</button>
+  </div>
+</div>
+
+<!-- Experiment B: Window Size Study -->
+<div class="brutalist-panel">
+  <div class="panel-header">
+    <h2>Experiment B — Sliding Window Sensitivity Study</h2>
+    <span class="header-meta">Window Scale vs Outlier Suppression</span>
+  </div>
+
+  <p style="font-size: 15px; margin-bottom: 24px; color: #333; max-width: 900px;">
+    Evaluate window sizes $w \in [3, 5, 11, 21, 31, 51]$. Demonstrates that while larger windows suppress single impulse 
+    spikes more thoroughly, they increase the computational cost per update logarithmically ($O(\log w)$) and can blur abrupt physical transitions.
+  </p>
+
+  <div class="action-bar" style="margin-bottom: 24px;">
+    <button id="btn-run-window-study" class="btn-brutalist">Run Window Size Study</button>
+  </div>
+
+  <div class="chart-box" id="window-chart-container">
+    <span style="color: #666; font-size: 14px;">Window size trade-off chart will render here upon running study.</span>
+  </div>
+
+  <div class="table-wrapper" id="window-table-wrapper" style="margin-top: 24px; display: none;">
+    <table class="brutalist-table">
+      <thead>
+        <tr>
+          <th>Window Size (w)</th>
+          <th>Median Filter MAE</th>
+          <th>Mean Filter MAE</th>
+          <th>Median Advantage (MAE Ratio)</th>
+          <th>Update Latency (μs)</th>
+        </tr>
+      </thead>
+      <tbody id="window-table-body"></tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/experiments.js') }}"></script>
+{% endblock %}
